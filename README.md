@@ -11,3 +11,4 @@ Rebuild with `npm install && npm run build`.
 - `feynman_kac/` is a hand-written page explaining the Feynman–Kac formula, with a live particle-simulation widget for every section (`index.html`, `style.css`, `app.js`, `sim.js`). `explainer-draft.md` is the working outline it was built from.
 - `vst/` explains what the variance scaling transform is and its utility in modeling heteroskedastic data.
 - `orbit_metrics/` is a build-free page (`index.html`, `style.css`, `app.js`, `metrics.js`) explaining Kholshevnikov et al. (2016, MNRAS 462, 2275) on metrics in the space of orbits. It borrows the KaTeX files vendored in `dof/vendor/katex`.
+- `elbo/` is a build-free page (`index.html`, `style.css`, `app.js`, `elbo.js`) on the Evidence Lower Bound in variational inference. `elbo.js` holds the 1-D quadrature numerics; the page also reuses the KaTeX files vendored in `dof/vendor/katex`.
