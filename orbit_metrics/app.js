@@ -136,14 +136,15 @@ function drawView() {
       arrow(svg, X(g0[0]), Y(g0[1]), X(pv[0]), Y(pv[1]), c, 'v' + n);
     }
   }
-  svg.append(el('text', { x: 10, y: H - 10 }, 'drag to rotate'));
+  const cut = [[pa, 'A'], [pb, 'B']].filter(([p]) => p.cut).map(([, n]) => n);
+  svg.append(el('text', { x: 10, y: H - 10 }, 'drag to rotate' + (cut.length ? `   ·   orbit ${cut.join(' and ')} drawn only within 12 au of the Sun` : '')));
   // legend + rho2 decomposition
   let lg = `<span><i class="sw" style="border-color:${css('--oa')}"></i>orbit A</span><span><i class="sw" style="border-color:${css('--ob')}"></i>orbit B</span>`
     + `<span><i class="sw dash" style="border-color:${css('--muted')}"></i>below the reference plane</span><span>● pericentre</span>`;
   if (st.vec) {
     const du = ea.u.reduce((s2, v, j) => s2 + (v - eb.u[j]) ** 2, 0), dv = ea.v.reduce((s2, v, j) => s2 + (v - eb.v[j]) ** 2, 0);
     const tot = du + dv || 1;
-    lg += `<div style="flex-basis:100%;margin-top:4px">ϱ₂² = |Δu|² + |Δv|² = ${fmt(du, 4)} + ${fmt(dv, 4)} = ${fmt(du + dv, 4)}
+    lg += `<div class="decomp">ϱ₂² = |Δu|² + |Δv|² = ${fmt(du, 4)} + ${fmt(dv, 4)} = ${fmt(du + dv, 4)}
       <div style="display:flex;height:9px;border-radius:4px;overflow:hidden;margin-top:3px;max-width:420px">
       <div style="width:${100 * du / tot}%;background:${css('--c-r1')}"></div><div style="width:${100 * dv / tot}%;background:${css('--c-r3')}"></div></div>
       <span class="small"><span style="color:${css('--c-r1')}">■</span> u part: orbit planes and sizes &nbsp; <span style="color:${css('--c-r3')}">■</span> v part: shapes and pericentre directions. Arrows are drawn to a common scale.</span></div>`;
@@ -224,7 +225,7 @@ function drawTri() {
   {
     const svg = $('triView'), W = 420, H = 340;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.replaceChildren();
-    const P = E.map((o) => M.orbitPoints(o, 200));
+    const P = E.map((o) => M.orbitPoints(o));
     let R = 0.1;
     for (const ps of P) for (const p of ps) R = Math.max(R, Math.abs(p[0]), Math.abs(p[1]));
     const s = (Math.min(W, H) / 2 - 16) / R, X = (x) => W / 2 + x * s, Y = (y) => H / 2 - y * s;
@@ -235,7 +236,8 @@ function drawTri() {
       svg.append(el('text', { x: X(ph[0] * tri.q * 1.0) + 7, y: Y(ph[1] * tri.q) - 6, class: 'val', style: `fill:${cols[j]};font-weight:600` }, String(j + 1)));
     });
     svg.append(el('circle', { cx: X(0), cy: Y(0), r: 5, fill: css('--sun') }));
-    svg.append(el('text', { x: 8, y: H - 8 }, 'top-down view, dots mark the pericentres'));
+    const cut = P.map((p, j) => (p.cut ? j + 1 : 0)).filter(Boolean);
+    svg.append(el('text', { x: 8, y: H - 8 }, 'top-down view, dots mark the pericentres' + (cut.length ? `; orbit ${cut.join(', ')} shown within 12 au` : '')));
   }
   // bars
   {

@@ -101,15 +101,19 @@ export const METRICS = [
   { key: 'rho5', name: 'ρ₅', tex: '\\varrho_5', f: rho5, metric: true, color: '--c-r5' },
 ];
 
-// Points along the orbit in 3D (au), by true anomaly; hyperbolic orbits are cut at r = rmax.
-export function orbitPoints(o, n = 240, rmax = 8) {
+// Points along the orbit in 3D (au), by true anomaly. The curve is never distorted: an orbit
+// that reaches beyond rmax (a distant aphelion, or any parabolic/hyperbolic orbit) is drawn
+// as the open arc inside r <= rmax, and the returned array is flagged with cut = true.
+export function orbitPoints(o, n = 360, rmax = 12) {
   const p = semiLatus(o), P = pHat(o), Q = qHat(o), pts = [];
-  const fmax = o.e < 1 ? PI : Math.min(acos(clamp((p / rmax - 1) / o.e)), PI);
+  const reachesOut = o.e >= 1 || p / (1 - o.e) > rmax;
+  const fmax = reachesOut ? acos(clamp((p / rmax - 1) / Math.max(o.e, 1e-12))) : PI;
   for (let k = 0; k <= n; k++) {
-    const f = -fmax + 2 * fmax * k / n, r = Math.min(rmax, p / (1 + o.e * cos(f)));
+    const f = -fmax + 2 * fmax * k / n, r = p / (1 + o.e * cos(f));
     const x = r * cos(f), y = r * sin(f);
     pts.push([x * P[0] + y * Q[0], x * P[1] + y * Q[1], x * P[2] + y * Q[2]]);
   }
+  pts.cut = reachesOut && fmax < PI;
   return pts;
 }
 
